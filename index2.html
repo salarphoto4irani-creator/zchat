@@ -1,0 +1,990 @@
+﻿<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZChat - اتاق گفتگو</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-primary: #f5f5f7;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: rgba(255,255,255,0.72);
+      --fg-primary: #1d1d1f;
+      --fg-secondary: #86868b;
+      --fg-tertiary: #515154;
+      --accent: #007AFF;
+      --accent-hover: #0056CC;
+      --accent-light: rgba(0,122,255,0.12);
+      --card: rgba(255,255,255,0.8);
+      --border: rgba(0,0,0,0.08);
+      --shadow: rgba(0,0,0,0.04);
+      --success: #34C759;
+      --error: #FF3B30;
+      --bubble-self: #007AFF;
+      --bubble-other: #E9E9EB;
+    }
+
+    [data-theme="dark"] {
+      --bg-primary: #000000;
+      --bg-secondary: #1c1c1e;
+      --bg-tertiary: rgba(28,28,30,0.72);
+      --fg-primary: #ffffff;
+      --fg-secondary: #8e8e93;
+      --fg-tertiary: #aeaeb2;
+      --accent: #0A84FF;
+      --accent-hover: #409CFF;
+      --accent-light: rgba(10,132,255,0.15);
+      --card: rgba(44,44,46,0.8);
+      --border: rgba(255,255,255,0.1);
+      --shadow: rgba(0,0,0,0.3);
+      --bubble-self: #0A84FF;
+      --bubble-other: #2c2c2e;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Vazirmatn', system-ui, sans-serif;
+      background: var(--bg-primary);
+      color: var(--fg-primary);
+      min-height: 100vh;
+      transition: background 0.4s ease, color 0.4s ease;
+      overflow-x: hidden;
+    }
+
+    /* Animated Background */
+    .animated-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    .gradient-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.5;
+      animation: float 20s infinite ease-in-out;
+    }
+
+    .orb-1 {
+      width: 400px;
+      height: 400px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      top: -100px;
+      right: -100px;
+      animation-delay: 0s;
+    }
+
+    .orb-2 {
+      width: 300px;
+      height: 300px;
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      bottom: -50px;
+      left: -50px;
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      width: 250px;
+      height: 250px;
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation-delay: -10s;
+    }
+
+    [data-theme="dark"] .gradient-orb {
+      opacity: 0.3;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(30px, -30px) scale(1.1); }
+      50% { transform: translate(-20px, 20px) scale(0.95); }
+      75% { transform: translate(20px, 30px) scale(1.05); }
+    }
+
+    /* Glassmorphism Card */
+    .glass-card {
+      background: var(--bg-tertiary);
+      backdrop-filter: blur(40px);
+      -webkit-backdrop-filter: blur(40px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 
+        0 4px 24px var(--shadow),
+        inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+
+    /* iOS-style Input */
+    .ios-input {
+      width: 100%;
+      padding: 16px 20px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 16px;
+      color: var(--fg-primary);
+      transition: all 0.3s ease;
+      outline: none;
+    }
+
+    .ios-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-light);
+    }
+
+    .ios-input::placeholder {
+      color: var(--fg-secondary);
+    }
+
+    /* iOS-style Button */
+    .ios-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 16px 24px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ios-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, transparent 100%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .ios-btn:hover::before {
+      opacity: 1;
+    }
+
+    .ios-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,122,255,0.3);
+    }
+
+    .ios-btn:active {
+      transform: translateY(0);
+    }
+
+    .ios-btn-secondary {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+    }
+
+    .ios-btn-secondary:hover {
+      background: var(--accent-light);
+      box-shadow: none;
+    }
+
+    /* Loading Spinner */
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #ffffff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Page Transitions */
+    .page {
+      display: none;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .page.active {
+      display: flex;
+      flex-direction: column;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Chat Interface */
+    .chat-container {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-header {
+      padding: 16px 20px;
+      background: var(--bg-tertiary);
+      backdrop-filter: blur(40px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scroll-behavior: smooth;
+    }
+
+    .chat-messages::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chat-messages::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    /* Message Bubbles */
+    .message {
+      max-width: 75%;
+      animation: messageIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .message-self {
+      align-self: flex-end;
+    }
+
+    .message-other {
+      align-self: flex-start;
+    }
+
+    .bubble {
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 15px;
+      line-height: 1.5;
+      position: relative;
+    }
+
+    .message-self .bubble {
+      background: var(--bubble-self);
+      color: #ffffff;
+      border-bottom-right-radius: 6px;
+    }
+
+    .message-other .bubble {
+      background: var(--bubble-other);
+      color: var(--fg-primary);
+      border-bottom-left-radius: 6px;
+    }
+
+    .message-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--fg-secondary);
+    }
+
+    @keyframes messageIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Chat Input */
+    .chat-input-container {
+      padding: 12px 16px;
+      background: var(--bg-tertiary);
+      backdrop-filter: blur(40px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 12px;
+      align-items: flex-end;
+    }
+
+    .chat-input {
+      flex: 1;
+      padding: 14px 18px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--fg-primary);
+      resize: none;
+      max-height: 120px;
+      outline: none;
+      transition: all 0.3s ease;
+    }
+
+    .chat-input:focus {
+      border-color: var(--accent);
+    }
+
+    .send-btn {
+      width: 44px;
+      height: 44px;
+      background: var(--accent);
+      border: none;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .send-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 16px rgba(0,122,255,0.4);
+    }
+
+    .send-btn:active {
+      transform: scale(0.95);
+    }
+
+    .send-btn svg {
+      width: 20px;
+      height: 20px;
+      color: #ffffff;
+      transform: rotate(180deg);
+    }
+
+    /* User Avatar */
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent) 0%, #5856D6 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .theme-toggle:hover {
+      background: var(--accent-light);
+      border-color: var(--accent);
+    }
+
+    .theme-toggle svg {
+      width: 20px;
+      height: 20px;
+      color: var(--fg-primary);
+      transition: transform 0.5s ease;
+    }
+
+    /* Error Toast */
+    .toast {
+      position: fixed;
+      bottom: 100px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      padding: 14px 24px;
+      background: var(--error);
+      color: #ffffff;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Typing Indicator */
+    .typing-indicator {
+      display: flex;
+      gap: 4px;
+      padding: 12px 16px;
+      background: var(--bubble-other);
+      border-radius: 18px;
+      width: fit-content;
+    }
+
+    .typing-indicator span {
+      width: 8px;
+      height: 8px;
+      background: var(--fg-secondary);
+      border-radius: 50%;
+      animation: typing 1.4s infinite ease-in-out;
+    }
+
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typing {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-8px); }
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .glass-card {
+        border-radius: 0;
+        min-height: 100vh;
+      }
+      
+      .auth-container {
+        padding: 20px;
+      }
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body data-theme="light">
+  <!-- Animated Background -->
+  <div class="animated-bg">
+    <div class="gradient-orb orb-1"></div>
+    <div class="gradient-orb orb-2"></div>
+    <div class="gradient-orb orb-3"></div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Auth Page -->
+  <div id="authPage" class="page active min-h-screen items-center justify-center p-4">
+    <div class="glass-card w-full max-w-md p-8">
+      <!-- Logo -->
+      <div class="text-center mb-8">
+        <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl bg-gradient-to-br from-[var(--accent)] to-[#5856D6] mb-4">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <h1 class="text-3xl font-bold text-[var(--fg-primary)] mb-2">ZChat</h1>
+        <p class="text-[var(--fg-secondary)]">اتاق گفتگوی امن و سریع</p>
+      </div>
+
+      <!-- Auth Form -->
+      <form id="authForm" class="space-y-5">
+        <div id="nameField" class="hidden">
+          <label class="block text-sm font-medium text-[var(--fg-secondary)] mb-2">نام کاربری</label>
+          <input type="text" id="displayName" class="ios-input" placeholder="نام خود را وارد کنید">
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-[var(--fg-secondary)] mb-2">ایمیل</label>
+          <input type="email" id="email" class="ios-input" placeholder="example@email.com" required>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-[var(--fg-secondary)] mb-2">رمز عبور</label>
+          <input type="password" id="password" class="ios-input" placeholder="حداقل ۶ کاراکتر" required minlength="6">
+        </div>
+
+        <button type="submit" id="authBtn" class="ios-btn mt-6">
+          <span id="authBtnText">ورود</span>
+          <div id="authBtnSpinner" class="spinner hidden"></div>
+        </button>
+      </form>
+
+      <!-- Switch Auth Mode -->
+      <div class="mt-6 text-center">
+        <button id="switchAuthMode" class="text-[var(--accent)] font-medium hover:underline transition-all">
+          حساب ندارید؟ ثبت‌نام کنید
+        </button>
+      </div>
+
+      <!-- Divider -->
+      <div class="flex items-center gap-4 my-6">
+        <div class="flex-1 h-px bg-[var(--border)]"></div>
+        <span class="text-sm text-[var(--fg-secondary)]">یا</span>
+        <div class="flex-1 h-px bg-[var(--border)]"></div>
+      </div>
+
+      <!-- Theme Toggle -->
+      <div class="flex items-center justify-center gap-3">
+        <span class="text-sm text-[var(--fg-secondary)]">تم برنامه:</span>
+        <button id="themeToggle" class="theme-toggle" aria-label="تغییر تم">
+          <svg id="sunIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/>
+            <line x1="12" y1="1" x2="12" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="23"/>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+            <line x1="1" y1="12" x2="3" y2="12"/>
+            <line x1="21" y1="12" x2="23" y2="12"/>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg id="moonIcon" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Page -->
+  <div id="chatPage" class="page">
+    <div class="chat-container">
+      <!-- Chat Header -->
+      <header class="chat-header">
+        <div class="flex items-center gap-3">
+          <div class="avatar" id="userAvatar">U</div>
+          <div>
+            <h2 class="font-semibold text-[var(--fg-primary)]">ZChat عمومی</h2>
+            <p class="text-xs text-[var(--fg-secondary)]" id="onlineCount">آنلاین: ۱ کاربر</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="themeToggleChat" class="theme-toggle" aria-label="تغییر تم">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"/>
+              <line x1="12" y1="1" x2="12" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="23"/>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+              <line x1="1" y1="12" x2="3" y2="12"/>
+              <line x1="21" y1="12" x2="23" y2="12"/>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+            </svg>
+          </button>
+          <button id="logoutBtn" class="ios-btn-secondary ios-btn py-2 px-4 text-sm" style="width: auto;">
+            خروج
+          </button>
+        </div>
+      </header>
+
+      <!-- Messages Container -->
+      <div class="chat-messages" id="messagesContainer">
+        <!-- Messages will be inserted here -->
+      </div>
+
+      <!-- Chat Input -->
+      <div class="chat-input-container">
+        <textarea 
+          id="messageInput" 
+          class="chat-input" 
+          placeholder="پیام خود را بنویسید..." 
+          rows="1"
+          aria-label="پیام"
+        ></textarea>
+        <button id="sendBtn" class="send-btn" aria-label="ارسال پیام">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-analytics.js";
+    import { 
+      getAuth, 
+      createUserWithEmailAndPassword, 
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      updateProfile 
+    } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-auth.js";
+    import { 
+      getFirestore,
+      collection,
+      addDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp,
+      limit
+    } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore.js";
+
+    // Firebase Configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyBMiVCVdPf97oLL4l3JvCyrjkWIrXbakVw",
+      authDomain: "zchat-ccdd8.firebaseapp.com",
+      projectId: "zchat-ccdd8",
+      storageBucket: "zchat-ccdd8.firebasestorage.app",
+      messagingSenderId: "991269384816",
+      appId: "1:991269384816:web:292eba3ad6349fa68c7ab5",
+      measurementId: "G-M83V6HJMJ6"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // DOM Elements
+    const authPage = document.getElementById('authPage');
+    const chatPage = document.getElementById('chatPage');
+    const authForm = document.getElementById('authForm');
+    const nameField = document.getElementById('nameField');
+    const displayNameInput = document.getElementById('displayName');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const authBtn = document.getElementById('authBtn');
+    const authBtnText = document.getElementById('authBtnText');
+    const authBtnSpinner = document.getElementById('authBtnSpinner');
+    const switchAuthModeBtn = document.getElementById('switchAuthMode');
+    const messagesContainer = document.getElementById('messagesContainer');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const userAvatar = document.getElementById('userAvatar');
+    const toast = document.getElementById('toast');
+    const themeToggle = document.getElementById('themeToggle');
+    const themeToggleChat = document.getElementById('themeToggleChat');
+    const sunIcon = document.getElementById('sunIcon');
+    const moonIcon = document.getElementById('moonIcon');
+
+    // State
+    let isLoginMode = true;
+    let currentUser = null;
+    let unsubscribeMessages = null;
+
+    // Show Toast
+    function showToast(message, duration = 3000) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, duration);
+    }
+
+    // Toggle Theme
+    function toggleTheme() {
+      const body = document.body;
+      const currentTheme = body.getAttribute('data-theme');
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      body.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+      
+      // Update icons
+      if (newTheme === 'dark') {
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+      } else {
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+      }
+    }
+
+    // Load Theme
+    function loadTheme() {
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      document.body.setAttribute('data-theme', savedTheme);
+      if (savedTheme === 'dark') {
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+      }
+    }
+
+    // Switch Auth Mode
+    function switchAuthMode() {
+      isLoginMode = !isLoginMode;
+      nameField.classList.toggle('hidden', isLoginMode);
+      authBtnText.textContent = isLoginMode ? 'ورود' : 'ثبت‌نام';
+      switchAuthModeBtn.textContent = isLoginMode 
+        ? 'حساب ندارید؟ ثبت‌نام کنید' 
+        : 'حساب دارید؟ وارد شوید';
+    }
+
+    // Show Page
+    function showPage(pageId) {
+      document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+      });
+      setTimeout(() => {
+        document.getElementById(pageId).classList.add('active');
+      }, 50);
+    }
+
+    // Set Loading State
+    function setLoading(loading) {
+      authBtn.disabled = loading;
+      authBtnText.classList.toggle('hidden', loading);
+      authBtnSpinner.classList.toggle('hidden', !loading);
+    }
+
+    // Format Time
+    function formatTime(timestamp) {
+      if (!timestamp) return '';
+      const date = new Date(timestamp);
+      return new Intl.DateTimeFormat('fa-IR', {
+        hour: '2-digit',
+        minute: '2-digit'
+      }).format(date);
+    }
+
+    // Create Message Element
+    function createMessageElement(data, isSelf) {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${isSelf ? 'message-self' : 'message-other'}`;
+      
+      const bubbleDiv = document.createElement('div');
+      bubbleDiv.className = 'bubble';
+      bubbleDiv.textContent = data.text;
+      
+      const infoDiv = document.createElement('div');
+      infoDiv.className = 'message-info';
+      
+      if (!isSelf) {
+        const senderSpan = document.createElement('span');
+        senderSpan.className = 'font-medium';
+        senderSpan.textContent = data.senderName || 'کاربر ناشناس';
+        infoDiv.appendChild(senderSpan);
+      }
+      
+      const timeSpan = document.createElement('span');
+      timeSpan.textContent = formatTime(data.timestamp?.toDate());
+      infoDiv.appendChild(timeSpan);
+      
+      messageDiv.appendChild(bubbleDiv);
+      messageDiv.appendChild(infoDiv);
+      
+      return messageDiv;
+    }
+
+    // Load Messages
+    function loadMessages() {
+      const messagesQuery = query(
+        collection(db, 'messages'),
+        orderBy('timestamp', 'desc'),
+        limit(100)
+      );
+      
+      unsubscribeMessages = onSnapshot(messagesQuery, (snapshot) => {
+        messagesContainer.innerHTML = '';
+        
+        // Reverse to show newest at bottom
+        const messages = [];
+        snapshot.forEach(doc => {
+          messages.unshift({ id: doc.id, ...doc.data() });
+        });
+        
+        messages.forEach(data => {
+          const isSelf = currentUser && data.senderId === currentUser.uid;
+          const messageEl = createMessageElement(data, isSelf);
+          messagesContainer.appendChild(messageEl);
+        });
+        
+        // Scroll to bottom
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      });
+    }
+
+    // Send Message
+    async function sendMessage() {
+      const text = messageInput.value.trim();
+      if (!text || !currentUser) return;
+      
+      try {
+        await addDoc(collection(db, 'messages'), {
+          text: text,
+          senderId: currentUser.uid,
+          senderName: currentUser.displayName || 'کاربر ناشناس',
+          senderEmail: currentUser.email,
+          timestamp: serverTimestamp()
+        });
+        
+        messageInput.value = '';
+        messageInput.style.height = 'auto';
+      } catch (error) {
+        showToast('خطا در ارسال پیام');
+        console.error(error);
+      }
+    }
+
+    // Handle Auth
+    async function handleAuth(e) {
+      e.preventDefault();
+      
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      const displayName = displayNameInput.value.trim();
+      
+      if (!email || !password) {
+        showToast('لطفاً ایمیل و رمز عبور را وارد کنید');
+        return;
+      }
+      
+      if (!isLoginMode && !displayName) {
+        showToast('لطفاً نام کاربری را وارد کنید');
+        return;
+      }
+      
+      setLoading(true);
+      
+      try {
+        let userCredential;
+        
+        if (isLoginMode) {
+          userCredential = await signInWithEmailAndPassword(auth, email, password);
+        } else {
+          userCredential = await createUserWithEmailAndPassword(auth, email, password);
+          
+          if (displayName) {
+            await updateProfile(userCredential.user, { displayName });
+          }
+        }
+        
+        showToast(isLoginMode ? 'ورود موفق!' : 'ثبت‌نام موفق!');
+      } catch (error) {
+        let errorMessage = 'خطایی رخ داد';
+        
+        switch (error.code) {
+          case 'auth/email-already-in-use':
+            errorMessage = 'این ایمیل قبلاً ثبت شده';
+            break;
+          case 'auth/invalid-email':
+            errorMessage = 'ایمیل نامعتبر است';
+            break;
+          case 'auth/weak-password':
+            errorMessage = 'رمز عبور ضعیف است';
+            break;
+          case 'auth/user-not-found':
+            errorMessage = 'کاربری با این ایمیل یافت نشد';
+            break;
+          case 'auth/wrong-password':
+            errorMessage = 'رمز عبور اشتباه است';
+            break;
+          case 'auth/too-many-requests':
+            errorMessage = 'تلاش‌های زیادی انجام شده، لطفاً صبر کنید';
+            break;
+        }
+        
+        showToast(errorMessage);
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    // Handle Logout
+    async function handleLogout() {
+      try {
+        if (unsubscribeMessages) {
+          unsubscribeMessages();
+        }
+        await signOut(auth);
+        showToast('خروج موفق!');
+      } catch (error) {
+        showToast('خطا در خروج');
+        console.error(error);
+      }
+    }
+
+    // Auth State Observer
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      
+      if (user) {
+        // User is signed in
+        const initial = user.displayName ? user.displayName.charAt(0).toUpperCase() : 'U';
+        userAvatar.textContent = initial;
+        showPage('chatPage');
+        loadMessages();
+      } else {
+        // User is signed out
+        showPage('authPage');
+        authForm.reset();
+      }
+    });
+
+    // Event Listeners
+    authForm.addEventListener('submit', handleAuth);
+    switchAuthModeBtn.addEventListener('click', switchAuthMode);
+    logoutBtn.addEventListener('click', handleLogout);
+    themeToggle.addEventListener('click', toggleTheme);
+    themeToggleChat.addEventListener('click', toggleTheme);
+
+    sendBtn.addEventListener('click', sendMessage);
+    messageInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    // Auto-resize textarea
+    messageInput.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+    });
+
+    // Initialize
+    loadTheme();
+  </script>
+</body>
+</html>
